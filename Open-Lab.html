@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evolution Under Stress · Fieldwork Labs</title><style>*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#10171b;--sheet:#172126;--well:#11191e;--ink:#f1f4ee;--muted:#aab9bb;--line:#344349;--accent:#b7f1cc;--other:#f3bf89;--radius:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+a{color:var(--accent);text-underline-offset:4px}
+button,input,select{font:inherit}
+button,a,input,select{touch-action:manipulation}
+:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.wrap{width:min(1240px,calc(100% - 52px));margin:auto}
+header{border-bottom:1px solid var(--line)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:66px}
+.brand{font-weight:750;text-decoration:none;color:var(--ink);letter-spacing:-.02em}
+.brand i{display:inline-block;width:8px;height:8px;background:var(--accent);margin-right:9px;transform:rotate(45deg)}
+.tag,.axis-heading,.discipline{font:600 .77rem/1.45 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
+.intro{padding:55px 0 31px;max-width:790px}
+h1{font-size:clamp(2.9rem,7.2vw,6.9rem);font-weight:660;letter-spacing:-.075em;line-height:.94;margin:9px 0 23px}
+p{margin:0 0 15px}.intro p{font-size:1.13rem;color:var(--muted);max-width:65ch}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(255px,310px);gap:18px;align-items:start}
+.panel{background:var(--sheet);border:1px solid var(--line);border-radius:var(--radius);padding:19px;min-width:0}
+.panel h2{margin:0 0 4px;font-size:1.1rem;letter-spacing:-.02em}
+.chart{margin:0 0 12px;background:var(--well);border:1px solid var(--line);border-radius:8px;padding:9px 9px 4px}
+.chart:last-child{margin-bottom:0}
+.chart figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;margin:1px 5px 1px;color:var(--muted);font-size:.87rem}
+canvas{display:block;width:100%;height:220px}
+.chart.compact canvas{height:152px}
+.chart.square canvas{height:250px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:13px}
+.metric{padding:10px 12px;border:1px solid var(--line);border-radius:7px;min-width:0}
+.metric b{display:block;color:var(--accent);font:600 clamp(.9rem,2.1vw,1.25rem)/1.4 ui-monospace,monospace;overflow-wrap:anywhere}
+.metric span{font-size:.79rem;color:var(--muted)}
+.legend{display:inline-flex;align-items:center;gap:7px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.dot.alt{background:var(--other)}
+.fields{display:grid;gap:15px;margin:18px 0}
+.field{display:grid;gap:5px;min-width:0}
+.field label,.field-label{font-size:.88rem;display:flex;align-items:baseline;justify-content:space-between;gap:7px}
+output{color:var(--accent);font-family:ui-monospace,monospace}
+input[type=range]{width:100%;margin:4px 0;accent-color:var(--accent)}
+input[type=number],select{background:var(--well);color:var(--ink);width:100%;border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+input[type=file]{width:100%;font-size:.82rem;color:var(--muted)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+button{cursor:pointer;background:var(--accent);color:#122119;padding:7px 12px;border:1px solid transparent;border-radius:6px;font-size:.86rem;font-weight:700}
+button.secondary{background:transparent;color:var(--ink);border-color:var(--line)}
+button:hover{filter:brightness(1.12)}
+.note,.source,.error{font-size:.85rem;color:var(--muted);margin:11px 0 0}
+.error{color:#ffc2ad}
+details{border-top:1px solid var(--line);margin-top:15px;padding-top:11px}
+summary{cursor:pointer;font-size:.9rem}
+.scrub{display:flex;align-items:center;gap:12px;margin:0 0 12px}
+.scrub label,.scrub output{font-size:.83rem;white-space:nowrap}
+.scrub input{flex:1;min-width:30px}
+footer{margin:44px 0 26px;color:var(--muted);font-size:.82rem}
+.home .intro{padding:70px 0 38px}
+.home h1{max-width:850px}
+.catalogue{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.card{grid-column:span 2;background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:18px;color:var(--ink);text-decoration:none;min-width:0}
+.card:nth-child(n+4){grid-column:span 3}.card:hover{border-color:var(--accent)}
+.card h2{font-size:1.46rem;letter-spacing:-.045em;margin:7px 0}
+.card p{color:var(--muted);margin:0}
+.card canvas{height:91px;margin:0 0 12px;background:var(--well);border-radius:7px}
+body.synapse{--bg:#0f1720;--sheet:#172331;--well:#101924;--line:#334658;--accent:#86e3ff;--other:#ffc48b}
+body.breath{--bg:#191522;--sheet:#251e32;--well:#1c1726;--line:#473954;--accent:#f4a9ce;--other:#aaafff}
+body.belief{--bg:#14182a;--sheet:#1b2239;--well:#131a2e;--line:#374466;--accent:#b3c8ff;--other:#ffc27f}
+body.market{--bg:#111917;--sheet:#182420;--well:#111c19;--line:#354b43;--accent:#9ce4ba;--other:#eacf8e}
+body.ecology{--bg:#191a14;--sheet:#22261a;--well:#181b13;--line:#414831;--accent:#d3ea92;--other:#f6b078}
+@media(max-width:760px){.wrap{width:calc(100% - 28px)}.layout{grid-template-columns:1fr}.layout aside{grid-row:1}.intro,.home .intro{padding:36px 0 22px}.panel{padding:12px}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.catalogue{grid-template-columns:1fr}.card,.card:nth-child(n+4){grid-column:1}.tag{letter-spacing:.045em}}
+</style></head>
+<body class="ecology">
+<header><nav class="wrap"><a class="brand" href="./Open-Lab.html"><i></i>Fieldwork Labs</a><span class="tag">Artificial life</span></nav></header>
+<main class="wrap">
+<section class="intro"><h1>Evolution Under Stress</h1><p>Apply a sudden resource shock to a population of evolving foragers and compare it with a matched no-drought control.</p></section>
+<div class="layout">
+<section class="panel" aria-label="Experiment results"><div class="metrics"></div><div class="scrub"><label for="step">Tick</label><input type="range" id="step" min="0" max="0" value="0"><output for="step" id="step-value">0</output><button class="secondary" id="play" type="button">Play</button></div><figure class="chart square"><figcaption><strong>Habitat and forager positions</strong><span>Orange: exploration trait above 0.5</span></figcaption><canvas id="a" role="img" aria-label="Habitat and forager positions"></canvas></figure><figure class="chart compact"><figcaption><strong>Population over time</strong><span>Lime drought run · amber control</span></figcaption><canvas id="b" role="img" aria-label="Population over time"></canvas></figure></section>
+<aside class="panel"><h2>Experiment settings</h2><div class="fields"></div>
+<p class="error" role="status"></p><div class="actions" style="margin-top:12px">
+<button id="run" type="button">Run</button><button class="secondary" id="reset" type="button">Reset</button>
+<button class="secondary" id="export" type="button">Export CSV</button></div>
+<details><summary>Model and limitations</summary><p class="note">Mobile agents forage on a toroidal resource grid. Exploration affects movement, food intake and energy costs. High-energy agents reproduce; offspring inherit a bounded perturbed trait. A drought slows regrowth during ticks 75–120. Both arms share a seed; their streams can diverge after their trajectories split.</p><p class="note">The rules are abstract and parameters are dimensionless. The runs illustrate model behaviour. Selection claims need replicate seeds, a neutral baseline and sensitivity analysis.</p><p class="source"><a href="https://github.com/mesa/mesa" rel="noreferrer">Mesa</a> · <a href="https://github.com/devosoft/avida" rel="noreferrer">Avida</a> · <a href="https://github.com/Chakazul/Lenia" rel="noreferrer">Lenia</a></p></details></aside>
+</div></main><footer class="wrap">Fieldwork Labs · Browser-based research experiments</footer><script>
+'use strict';
+function simulate({seed, regrowth, mutation, stress}) {
+  let state = seed >>> 0;
+  const random = () => {
+    state = (Math.imul(1664525, state) + 1013904223) >>> 0;
+    return state / 2 ** 32;
+  };
+  const width = 36;
+  const height = 24;
+  const grid = Float64Array.from({length: width * height}, () => 0.4 + random() * 0.6);
+  const newAgent = () => ({
+    x: Math.floor(random() * width), y: Math.floor(random() * height),
+    energy: 0.6 + random() * 0.4, trait: random()
+  });
+  let agents = Array.from({length: 70}, newAgent);
+  const history = [];
+  const snapshots = [];
+  const cell = (x, y) => y * width + x;
+  for (let tick = 0; tick <= 180; tick++) {
+    const depleted = tick >= 75 && tick < 121;
+    for (let index = 0; index < grid.length; index++) {
+      grid[index] = Math.min(1, grid[index] + regrowth * (depleted ? 1 - stress : 1));
+    }
+    const next = [];
+    const offset = Math.floor(random() * Math.max(1, agents.length));
+    for (let index = 0; index < agents.length; index++) {
+      const a = agents[(index + offset) % agents.length];
+      const x = (a.x + Math.floor(random() * 3) - 1 + width) % width;
+      const y = (a.y + Math.floor(random() * 3) - 1 + height) % height;
+      const explore = random();
+      if (explore < a.trait || grid[cell(x, y)] > grid[cell(a.x, a.y)]) {
+        a.x = x;
+        a.y = y;
+      }
+      const spot = cell(a.x, a.y);
+      const intake = Math.min(grid[spot], 0.33 - 0.12 * a.trait);
+      grid[spot] -= intake;
+      a.energy += intake - 0.135 - 0.055 * a.trait;
+      if (a.energy <= 0) continue;
+      if (a.energy > 1.62 && agents.length < 460) {
+        a.energy *= 0.5;
+        const trait = Math.max(0, Math.min(1, a.trait + (random() - 0.5) * mutation));
+        next.push({...a, trait});
+      }
+      next.push(a);
+    }
+    agents = next;
+    const meanTrait = agents.length ? agents.reduce((sum, a) => sum + a.trait, 0) / agents.length : null;
+    history.push({tick, population: agents.length, meanTrait, resource: grid.reduce((a, b) => a + b, 0) / grid.length});
+    snapshots.push({grid: Float32Array.from(grid), agents: agents.map(a => [a.x, a.y, a.trait])});
+  }
+  return {history, snapshots, width, height};
+}
+
+const css = name => getComputedStyle(document.body).getPropertyValue('--' + name).trim();
+const fmt = (number, digits = 2) => number == null ? '—' : number.toFixed(digits);
+
+function plane(canvas, xmax, ymin, ymax, xmin = 0, config = {}) {
+  const scale = Math.min(2, devicePixelRatio || 1);
+  const {width, height} = canvas.getBoundingClientRect();
+  canvas.width = Math.max(1, Math.round(width * scale));
+  canvas.height = Math.max(1, Math.round(height * scale));
+  const ctx = canvas.getContext('2d');
+  ctx.scale(scale, scale);
+  const left = config.unframed ? 0 : 46;
+  const top = config.unframed ? 0 : 12;
+  const right = width - (config.unframed ? 0 : 15);
+  const bottom = height - (config.unframed ? 0 : 26);
+  const x = val => left + (val - xmin) / (xmax - xmin || 1) * (right - left);
+  const y = val => bottom - (val - ymin) / (ymax - ymin || 1) * (bottom - top);
+  if (!config.unframed) {
+    ctx.font = '11px ui-monospace, monospace';
+    ctx.fillStyle = css('muted');
+    ctx.strokeStyle = css('line');
+    for (let step = 0; step <= 4; step++) {
+      const a = xmin + (xmax - xmin) * step / 4;
+      const b = ymin + (ymax - ymin) * step / 4;
+      ctx.beginPath();
+      ctx.moveTo(left, y(b)); ctx.lineTo(right, y(b)); ctx.stroke();
+      ctx.fillText(config.yLabels?.[step] ?? String(+b.toFixed(2)), 3, y(b) + 3);
+      const label = String(+a.toFixed(2));
+      ctx.fillText(label, Math.min(x(a) - 4, width - ctx.measureText(label).width), height - 5);
+    }
+  }
+  function line(values, color, weight = 2) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = weight;
+    ctx.beginPath();
+    let previous = false;
+    for (const [a, b] of values) {
+      if (!Number.isFinite(b)) { previous = false; continue; }
+      if (previous) ctx.lineTo(x(a), y(b));
+      else ctx.moveTo(x(a), y(b));
+      previous = true;
+    }
+    ctx.stroke();
+  }
+  return {ctx, width, height, x, y, line};
+}
+
+function saveCsv(rows, file) {
+  if (!rows.length) return;
+  const keys = Object.keys(rows[0]);
+  const data = [keys.join(','), ...rows.map(row => keys.map(k => row[k] ?? '').join(','))].join('\n');
+  const url = URL.createObjectURL(new Blob([data], {type: 'text/csv'}));
+  const link = Object.assign(document.createElement('a'), {href: url, download: file});
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function setup(config, calculate, render) {
+  const fields = document.querySelector('.fields');
+  const note = document.querySelector('.error');
+  const controls = new Map();
+  const key = 'fieldwork.v1.' + config.id;
+  let stored = {};
+  try { stored = JSON.parse(localStorage.getItem(key) ?? '{}') ?? {}; } catch {}
+  for (const [id, label, min, max, step, initial, suffix = ''] of config.controls) {
+    const input = Object.assign(document.createElement('input'), {
+      type: id === 'seed' ? 'number' : 'range', id, min, max, step, value: initial
+    });
+    const recovered = Number(stored[id]);
+    if (Number.isFinite(recovered) && recovered >= min && recovered <= max) input.value = recovered;
+    const wrap = Object.assign(document.createElement('div'), {className:'field'});
+    const caption = document.createElement('label');
+    caption.htmlFor = id;
+    caption.textContent = label;
+    const output = document.createElement('output');
+    output.htmlFor = id;
+    caption.append(output);
+    wrap.append(caption, input);
+    fields.append(wrap);
+    controls.set(id, {input, initial, output, suffix});
+  }
+  let result;
+  const state = {step:0};
+  const playback = document.querySelector('#play');
+  const scrub = document.querySelector('#step');
+  let timer;
+  const stop = () => {
+    clearInterval(timer);
+    timer = undefined;
+    if (playback) playback.textContent = 'Play';
+  };
+  function draw() {
+    if (!result) return;
+    if (scrub) {
+      scrub.value = state.step;
+      document.querySelector('#step-value').value = state.step;
+    }
+    render(result, state);
+  }
+  function run() {
+    const values = {};
+    for (const [id, {input, initial, output, suffix}] of controls) {
+      const number = input.valueAsNumber;
+      values[id] = Number.isFinite(number) ? Math.max(+input.min, Math.min(+input.max, number)) : initial;
+      output.value = values[id] + suffix;
+    }
+    stop();
+    try {
+      result = calculate(values);
+      note.textContent = '';
+      if (scrub) {
+        scrub.max = result.frames;
+        state.step = config.startAtEnd ? result.frames : 0;
+      }
+      try { localStorage.setItem(key, JSON.stringify(values)); } catch {}
+      draw();
+    } catch (error) {
+      note.textContent = error.message;
+    }
+  }
+  for (const {input} of controls.values()) input.addEventListener('change', run);
+  document.querySelector('#run').addEventListener('click', run);
+  document.querySelector('#reset').addEventListener('click', () => {
+    for (const {input, initial} of controls.values()) input.value = initial;
+    config.reset?.();
+    run();
+  });
+  document.querySelector('#export').addEventListener('click', () => {
+    if (result) saveCsv(result.csv, config.id + '-results.csv');
+  });
+  if (scrub) {
+    scrub.addEventListener('input', () => { stop(); state.step = Number(scrub.value); draw(); });
+    playback.addEventListener('click', () => {
+      if (timer) { stop(); return; }
+      if (state.step >= Number(scrub.max)) state.step = 0;
+      playback.textContent = 'Pause';
+      draw();
+      timer = setInterval(() => {
+        state.step++;
+        draw();
+        if (state.step >= Number(scrub.max)) stop();
+      }, config.interval ?? 150);
+    });
+  }
+  let frame;
+  window.addEventListener('resize', () => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(draw);
+  });
+  run();
+  return {run, note};
+}
+
+function metrics(values) {
+  const parent = document.querySelector('.metrics');
+  parent.replaceChildren();
+  for (const [label, value] of values) {
+    const item = Object.assign(document.createElement('div'), {className:'metric'});
+    item.append(Object.assign(document.createElement('b'), {textContent:value}),
+      Object.assign(document.createElement('span'), {textContent:label}));
+    parent.append(item);
+  }
+}
+
+function series(canvas, rows, fields, range, index = i => i, config) {
+  const coordinate = rows.map((row, i) => index(i, row));
+  const chart = plane(canvas, coordinate.at(-1), range[0], range[1], coordinate[0], config);
+  for (const [field, color] of fields) {
+    chart.line(rows.map((row, i) => [coordinate[i], row[field]]), css(color));
+  }
+  return chart;
+}
+
+
+setup({
+  id:'ecology', interval:65,
+  controls:[['seed','Random seed',1,100000,1,312],['regrowth','Resource growth / tick',.006,.08,.001,.024],
+    ['mutation','Mutation amplitude',0,1,.02,.36],['stress','Drought intensity',0,1,.05,.75]]
+}, values => {
+  const experiment = simulate(values);
+  const control = simulate({...values,stress:0});
+  const csv = experiment.history.map((row,i)=>({...row,controlPopulation:control.history[i].population,
+    controlMeanTrait:control.history[i].meanTrait}));
+  return {...experiment, control, csv, frames:180};
+}, (result, {step}) => {
+  const current = result.history[step];
+  const snapshot = result.snapshots[step];
+  metrics([['Population / stress',current.population],['Population / control',result.control.history[step].population],
+    ['Mean exploration',fmt(current.meanTrait,3)]]);
+  const {ctx,width,height} = plane(document.querySelector('#a'),1,0,1,0,{unframed:true});
+  const size = Math.min(width / result.width, height / result.height);
+  const x = (width - result.width*size)/2;
+  const y = (height - result.height*size)/2;
+  snapshot.grid.forEach((level,i)=>{
+    ctx.fillStyle = 'rgba(137,174,78,' + (.07+level*.43) + ')';
+    ctx.fillRect(x+(i%result.width)*size,y+Math.floor(i/result.width)*size,size+.3,size+.3);
+  });
+  for (const [col,row,trait] of snapshot.agents) {
+    ctx.fillStyle = trait > .5 ? css('other') : css('accent');
+    ctx.beginPath();ctx.arc(x+(col+.5)*size,y+(row+.5)*size,Math.max(1.35,size*.28),0,2*Math.PI);ctx.fill();
+  }
+  const cap = Math.max(...result.csv.map(row=>Math.max(row.population,row.controlPopulation)));
+  const chart = series(document.querySelector('#b'), result.csv,
+    [['population','accent'],['controlPopulation','other']], [0,Math.ceil(cap/40)*40]);
+  chart.line([[step,0],[step,Math.ceil(cap/40)*40]],css('muted'),1);
+});
+</script></body></html>
